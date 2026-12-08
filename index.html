@@ -37,6 +37,17 @@ article h3{margin-top:0}
 .vivencias img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .vivencias figcaption{color:var(--soft);font-size:.9rem;margin-top:6px}
 @media(max-width:600px){.vivencias{grid-template-columns:1fr}}
+#trayectoria{max-width:1100px}
+.dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;align-items:start}
+.linea{list-style:none;padding:0 0 0 24px;border-left:1px solid var(--line);margin-bottom:48px}
+.linea li{position:relative;margin-bottom:24px}
+.linea li::before{content:"";position:absolute;left:-29px;top:8px;width:7px;height:7px;border:1px solid var(--acc);border-radius:50%;background:var(--bg)}
+.linea h3,.linea p{margin:0}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 24px 12px;margin-bottom:20px}
+.idiomas{list-style:none;padding:0}
+.idiomas li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.idiomas li span+span{color:var(--soft);font-size:.9rem;text-align:right}
+@media(max-width:800px){.dos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -70,8 +81,32 @@ article h3{margin-top:0}
 </section>
 
 <section id="trayectoria">
+<div class="dos">
+<div>
 <h2>Trayectoria</h2>
-<p><b>Grado en Ingeniería Biomédica</b><br>Universidad de Alicante</p>
+<ol class="linea">
+<li><span class="meta">2022-2026</span><h3>Grado en Ingeniería Biomédica</h3><p class="meta">Universidad de Alicante, Escuela Politécnica Superior</p></li>
+<li><span class="meta">Junio – Agosto 2025</span><h3>Prácticas en SimIA</h3><p class="meta">ISABIAL y Hospital Dr. Balmis</p></li>
+<li><span class="meta">Septiembre 2025 - Febrero 2026</span><h3>Erasmus en Gdańsk, Polonia</h3><p class="meta">Gdańsk University of Technology, Poland</p></li>
+</ol>
+</div>
+<aside>
+<div class="caja"><h3>Idiomas</h3><ul class="idiomas">
+<li><span>Castellano</span><span>nativo</span></li>
+<li><span>Valenciano</span><span>nativo, C1 certificado</span></li>
+<li><span>Inglés</span><span>B2 Cambridge, preparando el C1</span></li>
+<li><span>Alemán</span><span>A2 certificado</span></li>
+</ul></div>
+<div class="caja"><h3>Herramientas</h3>
+<p><b>Programación</b><br><span class="meta">Python, JavaScript, SQL, Java, MATLAB, HTML, CSS</span></p>
+<p><b>ML y datos</b><br><span class="meta">TensorFlow, Keras, scikit-learn, XGBoost, pandas, NumPy, SHAP</span></p>
+<p><b>Desarrollo y herramientas</b><br><span class="meta">Node.js, Express, Flask, REST APIs, MySQL, Apache Cordova, Postman, Git, Power BI, Power Query</span></p>
+<p><b>Interoperabilidad</b><br><span class="meta">HL7, FHIR, SNOMED CT, LOINC</span></p>
+<p><b>Diseño e impresión 3D</b><br><span class="meta">Fusion 360, impresión 3D</span></p>
+</div>
+</aside>
+</div>
+<div>
 <h2>Experiencia</h2>
 <h3>Prácticas en el Laboratorio SimIA</h3>
 <p class="meta">ISABIAL y Hospital General Universitario Dr. Balmis. Junio 2025-Agosto 2025. </p>
