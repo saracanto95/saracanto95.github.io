@@ -57,6 +57,21 @@ article.agni{border-left:5px solid var(--fuego)}
 article.agni h3{color:var(--fuego)}
 article.agni .btn{border-color:var(--fuego);color:var(--fuego)}
 article.agni a{color:var(--fuego)}
+.nodo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem}
+.nodo b{display:block}.nodo span{color:var(--soft)}
+.nodo .sub{display:grid;gap:10px;margin-top:12px}
+.flecha{color:var(--acc);font-size:1.5rem}
+@media(max-width:800px){.flujo{flex-direction:column;align-items:stretch}.flecha{text-align:center;transform:rotate(90deg)}}
+.tabla{overflow-x:auto;margin:16px 0}
+.tabla table{border-collapse:collapse;width:100%;font-size:.9rem}
+.tabla th,.tabla td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.tabla tr.sel{background:color-mix(in srgb,var(--acc) 14%,var(--card));font-weight:600}
+.matriz th,.matriz td{text-align:center}.matriz td{font-weight:600}
+.dos-col{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:16px 0}
+@media(max-width:800px){.dos-col{grid-template-columns:1fr}}
+.barra{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:.88rem;margin:7px 0}
+.barra i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.formula{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 20px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -76,10 +91,57 @@ article.agni a{color:var(--fuego)}
 <p>Durante el desarrollo, comparé XGBoost, perceptrón multicapa y regresión logística en seis experimentos con el dataset público KTAS (1.267 registros).</p>
 <div class="nums"><p><strong>0,665</strong>accuracy</p><p><strong>0,659</strong>F1 macro</p><p><strong>0,822</strong>AUC macro</p><p><strong>0,694</strong>recall en críticos</p></div>
 <p class="meta">Python, XGBoost, SMOTE, SHAP, Flask, Node.js, Express, MySQL, Apache Cordova, Leaflet, OpenStreetMap</p>
+<h3>Cómo está construida</h3>
+<p>TriApp sigue una arquitectura cliente-servidor. La persona introduce sus síntomas y signos vitales en la app móvil, que envía los datos a un servidor REST. Este consulta a la vez dos servicios: el módulo de IA, que predice la prioridad, y la base de datos hospitalaria, de donde salen los hospitales y su saturación simulada. Con ambos resultados, la app devuelve el nivel de prioridad y el centro recomendado.</p>
 <div class="galeria">
 <figure><a href="tfg_arquitectura.png" target="_blank"><img src="tfg_arquitectura.png" alt="Arquitectura cliente-servidor de TriApp"></a><figcaption>Arquitectura: app, servidor REST, modelo y base de datos.</figcaption></figure>
-<figure><a href="tfg_modelo.png" target="_blank"><img src="tfg_modelo.png" alt="Métricas, matriz de confusión y análisis SHAP"></a><figcaption>Resultados del modelo seleccionado.</figcaption></figure>
-<figure><a href="tfg_recomendacion.png" target="_blank"><img src="tfg_recomendacion.png" alt="Cálculo de saturación y recomendación de hospital"></a><figcaption>Recomendación según la saturación simulada.</figcaption></figure>
+</div>
+<h3>El modelo</h3>
+<p>El dataset KTAS está muy desbalanceado, porque hay muy pocos pacientes en los niveles extremos. Probé SMOTE y RandomOverSampler, y agrupé los cinco niveles de la escala en tres: crítico (KTAS 1 y 2), urgente (KTAS 3) y no urgente (KTAS 4 y 5). Esa agrupación fue lo que más mejoró los resultados. También comparé dos versiones de los datos: una con variables que la app no puede pedir, como el modo de llegada, y otra adaptada a lo que una persona puede aportar desde casa.</p>
+<div class="tabla"><table>
+<thead><tr><th>Exp.</th><th>Datos</th><th>Clases</th><th>Balanceo</th><th>Mejor modelo</th><th>Accuracy</th><th>F1 macro</th></tr></thead>
+<tbody>
+<tr><td>E1</td><td>Variables</td><td>5</td><td>SMOTE</td><td>XGBoost</td><td>0,606</td><td>0,568</td></tr>
+<tr><td>E2</td><td>Variables</td><td>5</td><td>ROS</td><td>MLP</td><td>0,571</td><td>0,544</td></tr>
+<tr><td>E3</td><td>App</td><td>5</td><td>SMOTE</td><td>XGBoost</td><td>0,602</td><td>0,564</td></tr>
+<tr><td>E4</td><td>App</td><td>5</td><td>ROS</td><td>XGBoost</td><td>0,539</td><td>0,505</td></tr>
+<tr class="sel"><td>E5</td><td>App</td><td>3</td><td>SMOTE</td><td>XGBoost</td><td>0,665</td><td>0,659</td></tr>
+<tr><td>E6</td><td>App</td><td>3</td><td>ROS</td><td>Regresión logística</td><td>0,618</td><td>0,617</td></tr>
+</tbody></table></div>
+<p class="meta">El experimento seleccionado (E5) es el resaltado. "Variables" incluye datos que la app no puede recoger; "App" solo los que sí. ROS: RandomOverSampler.</p>
+<p>Con el modelo elegido, XGBoost con SMOTE y tres clases, el recall es mayor de 0,69 en las clases crítico y no urgente. La mayor confusión aparece en la clase intermedia, algo habitual entre niveles de triaje contiguos. De los 49 pacientes críticos del conjunto de test, 6 se clasificaron como no urgentes.</p>
+<div class="dos-col">
+<div>
+<h4>Matriz de confusión</h4>
+<div class="tabla"><table class="matriz">
+<thead><tr><th>Real \ Predicho</th><th>Crítico</th><th>Urgente</th><th>No urgente</th></tr></thead>
+<tbody>
+<tr><th>Crítico</th><td style="background:color-mix(in srgb,var(--acc) 35%,var(--card))">34</td><td style="background:color-mix(in srgb,var(--acc) 9%,var(--card))">9</td><td style="background:color-mix(in srgb,var(--acc) 6%,var(--card))">6</td></tr>
+<tr><th>Urgente</th><td style="background:color-mix(in srgb,var(--acc) 16%,var(--card))">16</td><td style="background:color-mix(in srgb,var(--acc) 58%,var(--card))">57</td><td style="background:color-mix(in srgb,var(--acc) 26%,var(--card))">25</td></tr>
+<tr><th>No urgente</th><td style="background:color-mix(in srgb,var(--acc) 7%,var(--card))">7</td><td style="background:color-mix(in srgb,var(--acc) 23%,var(--card))">22</td><td style="background:color-mix(in srgb,var(--acc) 80%,var(--card))">78</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h4>Qué pesó más en la predicción</h4>
+<div class="barras" role="img" aria-label="Importancia relativa de las variables según SHAP, de mayor a menor: dolor, saturación de oxígeno, otros síntomas, síntomas cardiovasculares, edad, frecuencia cardiaca y temperatura">
+<div class="barra"><span>Dolor</span><i style="width:100%"></i></div>
+<div class="barra"><span>Saturación de oxígeno</span><i style="width:85%"></i></div>
+<div class="barra"><span>Otros síntomas</span><i style="width:75%"></i></div>
+<div class="barra"><span>Síntomas cardiovasculares</span><i style="width:63%"></i></div>
+<div class="barra"><span>Edad</span><i style="width:44%"></i></div>
+<div class="barra"><span>Frecuencia cardiaca</span><i style="width:34%"></i></div>
+<div class="barra"><span>Temperatura</span><i style="width:34%"></i></div>
+</div>
+<p class="meta">Análisis SHAP: importancia relativa aproximada.</p>
+</div>
+</div>
+<h3>Cómo se elige el hospital</h3>
+<p>La recomendación no depende solo de la distancia. Cada hospital tiene sus datos fijos (municipio, coordenadas y camas disponibles) y un estado asistencial simulado según el día y la franja horaria: médicos, enfermeros, pacientes en espera, en consulta, en observación y críticos. Con ellos calculo un índice de saturación y comparo los centros para elegir el más adecuado a la prioridad de la persona.</p>
+<p>El índice de saturación modificado es el mayor de dos valores: uno mide la carga de pacientes por profesional sanitario, y otro la ocupación de las camas de observación y de críticos.</p>
+<div class="formula" role="math" aria-label="ISM es el máximo entre ISM-A e ISM-B">
+<p>ISM-A = 100 × (pac_esp + pac_con + pac_obs + pac_cri) ÷ (médicos + enfermeros)</p>
+<p>ISM-B = 100 × (pacientes en observación + pacientes críticos) ÷ camas útiles</p>
+<p><b>ISM = máx(ISM-A, ISM-B)</b></p>
 </div>
 <p>Es un prototipo académico: no está validado clínicamente ni sustituye a un profesional sanitario.</p>
 <a href="https://github.com/saracanto95/triaje-hospitalario-predictivo">Ver el código en GitHub</a>
